@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Molar mass bench</title>
+<meta name="claude:search" content="Molecular weight calculator for a chemistry or battery lab. Type a formula or an abbreviation such as LiTFSI to get molar mass, elemental composition and theoretical capacity, then work out weighing amounts, a PEO lithium-salt electrolyte batch by EO:Li ratio, and a reagent table by equivalents. A crimson panel with a large formula sits above white work areas. Also a molar mass, stoichiometry or solution calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170a0d);--ink:light-dark(#1d0d11,#f8eaec);--dim:light-dark(#6a5559,#c0a3a8);--line:light-dark(#dccfd1,#4a2a31);--field:light-dark(#fff,#241216);--red:light-dark(#b80f2e,#ff7d8f);--band:light-dark(#b80f2e,#7d0a20);--soft:light-dark(#fbeef0,#2a1318)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+#top{background:var(--band);color:#fff}
+h1{font-size:20px;margin:0;font-weight:700}h2{font-size:32px;line-height:1.05;margin:0 0 6px}h3{font-size:18px;margin:0 0 12px}
+p{margin:0 0 16px;max-width:68ch}.dim{color:var(--dim);font-size:14px}
+.bar,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.bar{justify-content:space-between;align-items:center;margin-bottom:22px}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}nav a{color:#fff;padding:10px 0;font-size:15px}
+label{display:block;font-size:14px;font-weight:500}label>input,label>select{margin-top:4px}
+input,select{width:100%;height:44px;padding:0 12px;font:inherit;color:var(--ink);background:var(--field);border:1px solid light-dark(#9c868b,#80565f);border-radius:4px}
+#f{height:64px;font-size:clamp(20px,3.6vw,30px);font-weight:500;border:0}
+button{min-height:44px;padding:0 16px;font:inherit;font-size:15px;font-weight:500;border:1px solid currentColor;border-radius:4px;background:none;color:inherit;cursor:pointer}
+button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+:focus-visible{outline:3px solid light-dark(#1d0d11,#fff);outline-offset:2px}#top :focus-visible{outline-color:#fff}
+.read{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 32px;margin:22px auto 16px}
+#nice{font-size:clamp(22px,4vw,38px);font-weight:500;line-height:1.25;overflow-wrap:anywhere}#nice sub{font-size:.62em}
+#mm{font-size:clamp(44px,9vw,92px);font-weight:700;line-height:1}#mm small{font-size:.3em;font-weight:500}
+#tiles{display:flex;gap:3px;height:clamp(90px,14vw,150px)}
+#tiles div{flex-basis:0;min-width:3px;background:#fff;color:#8e0b23;padding:8px 10px;font-weight:700;font-size:clamp(18px,3vw,34px);line-height:1;overflow:hidden}
+#comp{display:flex;flex-wrap:wrap;gap:6px 26px;margin:12px auto 20px;padding:0;list-style:none}
+#msg{min-height:24px;margin:8px auto 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{display:flex}.chips .x{border-left:0;padding:0 12px;border-radius:0 4px 4px 0}.chips span>button:first-child{border-radius:4px 0 0 4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;align-items:end;margin-bottom:16px}
+.out{font-size:18px}.out b{font-size:28px;color:var(--red);line-height:1.2}
+#ele,#save{background:var(--soft)}
+table{width:100%;border-collapse:collapse;margin-bottom:16px}th{text-align:start;font-size:14px;font-weight:500;color:var(--dim);padding:6px 10px 6px 0}td{padding:8px 10px 8px 0;border-top:1px solid var(--line)}
+td[id^=r]{white-space:nowrap}td b{color:var(--red);font-size:19px}td .x{padding:0 13px}
+#split{display:flex;height:56px;gap:2px;margin-bottom:16px}#split div{flex-basis:0;min-width:2px;background:var(--red);color:var(--bg);padding:6px 8px;font-size:14px;font-weight:700;overflow:hidden;white-space:nowrap;line-height:1.3}
+.err{color:var(--red);font-weight:500}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;display:flex;gap:14px;align-items:center}#toast[hidden]{display:none}
+@media(max-width:680px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-block:14px;border-top:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:first-child{grid-column:1/-1}.stack td::before{content:attr(data-l);display:block;font-size:14px;color:var(--dim)}}
+</style></head><body>
+<header id="top" class="band">
+ <div class="bar"><h1>Molar mass bench</h1><nav><a href="#weigh">Weigh out</a><a href="#ele">Electrolyte batch</a><a href="#rxn">Reagent table</a></nav></div>
+ <label for="f">Formula or abbreviation</label>
+ <div><input id="f" list="names" autocomplete="off" autocapitalize="off" spellcheck="false"><datalist id="names"></datalist></div>
+ <div id="msg" role="status"></div>
+ <div class="read"><div id="nice"></div><div id="mm"></div></div>
+ <div id="tiles" aria-hidden="true"></div><ul id="comp"></ul>
+ <div class="chips" id="chips"></div>
+</header>
+<main>
+<section class="band" id="weigh"><h2>Weigh out</h2><p class="dim">Uses the formula above. For a polymer, moles are moles of repeat unit.</p>
+<div class="two">
+ <div><h3>Mass and moles</h3><div class="fields">
+  <label>Mass weighed (g)<input id="mass" inputmode="decimal"></label><label>Amount (mmol)<input id="mol" inputmode="decimal"></label><label>Purity (wt%)<input id="pur" inputmode="decimal"></label></div><p class="dim">Edit either mass or amount; the other follows.</p></div>
+ <div><h3>Solution</h3><div class="fields"><label>Concentration (mol/L)<input id="conc" inputmode="decimal"></label><label>Final volume (mL)<input id="vol" inputmode="decimal"></label></div><p class="out" id="sol"></p></div>
+ <div><h3>Theoretical capacity</h3><div class="fields"><label>Electrons per formula unit<input id="ne" inputmode="decimal"></label></div><p class="out" id="cap"></p></div>
+</div></section>
+<section class="band" id="ele"><h2>Electrolyte batch</h2><p class="dim">Example values are loaded. EO:Li counts ether oxygens per Li. Filler wt% is of the whole dry film.</p>
+<div class="fields">
+ <label>Batch set by<select id="basis"><option value="peo">PEO mass</option><option value="tot">Total film mass</option></select></label>
+ <label>That mass (g)<input id="bm" inputmode="decimal"></label><label>EO:Li ratio<input id="eo" inputmode="decimal"></label>
+ <label>Lithium salt<input id="salt" list="names" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Salt purity (wt%)<input id="sp" inputmode="decimal"></label></div>
+<h3>Fillers and additives</h3>
+<table class="stack"><thead><tr><th>Name or formula</th><th>wt% of film</th><th></th></tr></thead><tbody id="adds"></tbody></table>
+<p><button id="addA">Add a filler</button></p>
+<div id="split" aria-hidden="true"></div><div id="eout"></div>
+<button id="copyE">Copy batch</button></section>
+<section class="band" id="rxn"><h2>Reagent table</h2><p class="dim">The first row sets the scale. The loaded example is an oxidative pyrrole polymerization; its equivalents are placeholders, not a procedure. For an aqueous reagent, enter its wt% as purity and the density of the solution.</p>
+<div class="fields"><label style="max-width:320px">Mass of first reagent, as weighed (g)<input id="rm" inputmode="decimal"></label></div>
+<table class="stack"><thead><tr><th>Reagent</th><th style="width:9%">Equiv.</th><th>Purity (wt%)</th><th>Density (g/mL)</th><th>g/mol</th><th>mmol</th><th>Weigh</th><th>Volume</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<div class="row" style="margin-bottom:28px"><button id="addR">Add a reagent</button><button id="copyR">Copy table</button></div>
+<h3>Product yield</h3><div class="fields"><label>Product<input id="pr" list="names" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Mol product per mol first reagent<input id="pc" inputmode="decimal"></label><label>Mass obtained (g)<input id="pg" inputmode="decimal"></label></div><p class="out" id="yl"></p><p class="dim">Theoretical yield takes the first reagent as limiting. Dopant counter-ions in PPy add mass, so enter a doped formula, such as a repeat unit plus its fraction of anion, for a realistic figure.</p></section>
+<section class="band" id="save"><h2>Your compounds</h2><p class="dim">Saved names work in every formula field. They stay in this browser only.</p>
+<div class="fields"><label>Name<input id="cn" autocomplete="off"></label><label>Formula<input id="cf" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button id="addC">Save compound</button></div><p id="cmsg" class="err" role="status"></p><div class="chips" id="mine"></div>
+<p class="dim" style="margin-top:24px">Atomic weights: IUPAC 2021 conventional values. Elements without a stable isotope use the mass number of the longest-lived one. Li is 6.94; <sup>6</sup>Li-depleted commercial lithium can reach 6.997. PEO is taken as C<sub>2</sub>H<sub>4</sub>O repeat units, end groups ignored. PPy is the undoped unit, C<sub>4</sub>H<sub>3</sub>N. PA is phytic acid.</p></section>
+</main><div id="toast" role="status" hidden></div>
+<script>{
+const W={};`H 1.008 He 4.0026 Li 6.94 Be 9.0122 B 10.81 C 12.011 N 14.007 O 15.999 F 18.998 Ne 20.180 Na 22.990 Mg 24.305 Al 26.982 Si 28.085 P 30.974 S 32.06 Cl 35.45 Ar 39.95 K 39.098 Ca 40.078 Sc 44.956 Ti 47.867 V 50.942 Cr 51.996 Mn 54.938 Fe 55.845 Co 58.933 Ni 58.693 Cu 63.546 Zn 65.38 Ga 69.723 Ge 72.630 As 74.922 Se 78.971 Br 79.904 Kr 83.798 Rb 85.468 Sr 87.62 Y 88.906 Zr 91.224 Nb 92.906 Mo 95.95 Tc 97 Ru 101.07 Rh 102.91 Pd 106.42 Ag 107.87 Cd 112.41 In 114.82 Sn 118.71 Sb 121.76 Te 127.60 I 126.90 Xe 131.29 Cs 132.91 Ba 137.33 La 138.91 Ce 140.12 Pr 140.91 Nd 144.24 Pm 145 Sm 150.36 Eu 151.96 Gd 157.25 Tb 158.93 Dy 162.50 Ho 164.93 Er 167.26 Tm 168.93 Yb 173.05 Lu 174.97 Hf 178.49 Ta 180.95 W 183.84 Re 186.21 Os 190.23 Ir 192.22 Pt 195.08 Au 196.97 Hg 200.59 Tl 204.38 Pb 207.2 Bi 208.98 Po 209 At 210 Rn 222 Fr 223 Ra 226 Ac 227 Th 232.04 Pa 231.04 U 238.03 Np 237 Pu 244 Am 243 Cm 247 Bk 247 Cf 251 Es 252 Fm 257 Md 258 No 259 Lr 262 Rf 267 Db 268 Sg 269 Bh 270 Hs 269 Mt 277 Ds 281 Rg 282 Cn 285 Nh 286 Fl 290 Mc 290 Lv 293 Ts 294 Og 294 D 2.0141`.split(' ').forEach((x,i,a)=>{if(i%2)W[a[i-1]]=+x});
+const A={LiTFSI:'LiN(SO2CF3)2',LiFSI:'LiN(SO2F)2',LiBOB:'LiB(C2O4)2',LiDFOB:'LiBF2(C2O4)',PEO:'(C2H4O)n',PPy:'(C4H3N)n',Pyrrole:'C4H5N',PA:'C6H18O24P6','Phytic acid':'C6H18O24P6','α-Cyclodextrin':'C36H60O30','β-Cyclodextrin':'C42H70O35','γ-Cyclodextrin':'C48H80O40',LFP:'LiFePO4',NMC811:'LiNi0.8Mn0.1Co0.1O2',LLZO:'Li7La3Zr2O12',LATP:'Li1.3Al0.3Ti1.7(PO4)3',APS:'(NH4)2S2O8',PVDF:'(C2H2F2)n',ACN:'CH3CN',Acetonitrile:'CH3CN',NMP:'C5H9NO',DMF:'C3H7NO',DMSO:'C2H6OS',THF:'C4H8O',Water:'H2O',Methanol:'CH3OH',Ethanol:'C2H5OH'};
+const PRE=['LiTFSI','PEO','PPy','Phytic acid','β-Cyclodextrin','LFP','FeCl3·6H2O'];
+const DEF=()=>({f:'LiTFSI',mass:'1.000',mol:'',by:'mass',pur:'100',conc:'1',vol:'10',ne:'1',basis:'peo',bm:'1.000',eo:'18',salt:'LiTFSI',sp:'100',adds:[{n:'PPy',w:'5'},{n:'β-Cyclodextrin',w:'5'}],rm:'0.500',rows:[{n:'Pyrrole',e:'1',p:'98',d:'0.967'},{n:'APS',e:'1',p:'98',d:''},{n:'Phytic acid',e:'0.2',p:'50',d:'1.43'}],pr:'PPy',pc:'1',pg:'',mine:{}});
+let S=DEF();
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const num=v=>{const t=String(v).trim().replace(',','.');return/^\d*\.?\d+(e[+-]?\d+)?$|^\d+\.$/i.test(t)?+t:NaN};
+const fmt=(x,n=4)=>!isFinite(x)?'–':x===0?'0':x>=10**n||x<1e-4?(x>=10**n&&x<1e7?x.toFixed(0):x.toExponential(n-1)):x.toPrecision(n);
+const find=(o,k,ci)=>ci?Object.keys(o).find(x=>x.toLowerCase()===k.toLowerCase()):Object.hasOwn(o,k)?k:undefined;
+/* formula parser: nested brackets, decimals, hydrates, ^charge, trailing repeat index n */
+function parse(src){
+ let s=src.trim().replace(/[₀-₉]/g,c=>c.charCodeAt()-0x2080),note='';
+ if(!s)throw Error('Enter a formula.');
+ const ch=s.match(/\^\d*[+\-−]$/);
+ if(ch){s=s.slice(0,-ch[0].length);note='Electron mass is ignored for ions.'}
+ else if(/[+\-−]$/.test(s))throw Error('Write a charge with ^, such as NH4^+ or SO4^2-.');
+ s=s.replace(/\s+/g,'');
+ const h=s.match(/[A-Za-z)\]]\d*(\.(\d*\.?\d*)H2O)$/);
+ if(h){s=s.slice(0,-h[1].length)+'·'+h[2]+'H2O';note=`Read as a hydrate: ${h[2]||1} H2O per formula unit.`}
+ s=s.replace(/[•*⋅∙]/g,'·');
+ const tot={};
+ for(const part of s.split('·')){
+  if(!part)throw Error('Something is missing next to the hydrate dot.');
+  const lead=part.match(/^\d*\.?\d+/),t=lead?part.slice(lead[0].length):part,k0=lead?+lead[0]:1;let i=0;
+  if(!t)throw Error('A number needs a formula after it.');
+  const count=()=>{const m=t.slice(i).match(/^(\d+\.?\d*|\.\d+)/);if(m){i+=m[0].length;return+m[0]}if(t[i]==='n'&&i===t.length-1){i++;note='Per repeat unit.'}return 1};
+  const group=close=>{const o={};while(i<t.length){const c=t[i],p='([{'.indexOf(c);
+   if(p>=0){const at=i++;const g=group(')]}'[p]);if(t[i]!==')]}'[p])throw Error(`Bracket ${c} at position ${at+1} is not closed.`);i++;const k=count();for(const e in g)o[e]=(o[e]||0)+g[e]*k;continue}
+   if(')]}'.includes(c)){if(c===close)return o;throw Error(`Unexpected ${c}.`)}
+   const m=t.slice(i).match(/^[A-Z][a-z]?/);let e=m&&m[0];
+   if(e==='n')e=null;if(e&&!Object.hasOwn(W,e)&&e[1]==='n'&&i+2===t.length&&Object.hasOwn(W,e[0]))e=e[0];
+   if(!e||!Object.hasOwn(W,e))throw Error(`“${e||c}” is not an element symbol. Capitals matter: Co is cobalt, CO is carbon monoxide.`);
+   i+=e.length;const k=count();o[e]=(o[e]||0)+k}return o};
+  const g=group('');for(const e in g)tot[e]=(tot[e]||0)+g[e]*k0}
+ for(const e in tot)if(!tot[e])delete tot[e];
+ const M=Object.keys(tot).reduce((a,e)=>a+tot[e]*W[e],0);if(!M)throw Error('The formula has no atoms.');
+ return{el:tot,M,f:s,note}}
+/* names win over symbols, because LiFSI, THF and ACN also parse as elements */
+function get(src){const k=src.trim();for(const o of[S.mine,A]){const n=find(o,k);if(n)return{...parse(o[n]),name:n}}
+ try{return parse(k)}catch(e){for(const o of[S.mine,A]){const n=find(o,k,1);if(n)return{...parse(o[n]),name:n}}throw e}}
+const tryGet=s=>{try{return get(s)}catch{return null}};
+const nice=f=>f.split('·').map(p=>{const m=p.match(/^\d*\.?\d+/)||[''];return m[0]+esc(p.slice(m[0].length)).replace(/([A-Za-z)\]}])(\d+\.?\d*|\.\d+)/g,'$1<sub>$2</sub>')}).join(' · ');
+
+function electrolyte(){
+ const b=num(S.bm),r=num(S.eo),p=num(S.sp)/100,s=get(S.salt),li=s.el.Li;
+ if(!li)throw Error('The salt formula has no lithium.');
+ if(!(b>0&&r>0))throw Error('Mass and EO:Li ratio must be above zero.');
+ if(!(p>0&&p<=1))throw Error('Salt purity must be above 0 and at most 100 wt%.');
+ let w=0;for(const a of S.adds){const x=num(a.w);if(!(x>=0))throw Error(`Enter a wt% for ${a.n||'each filler'}.`);w+=x/100}
+ if(w>=1)throw Error('Fillers must total less than 100 wt%.');
+ const eo=get('(C2H4O)n').M,k=s.M/li/(r*eo);
+ const peo=S.basis==='peo'?b:b*(1-w)/(1+k),tot=peo*(1+k)/(1-w),salt=peo*k;
+ return{tot,k:1000/(r*eo),liw:peo/eo/r*W.Li/tot*100,parts:[{n:'PEO',m:peo,q:peo,mol:peo/eo*1e3,t:'EO units'},{n:S.salt,m:salt,q:salt/p,mol:salt/s.M*1e3},...S.adds.map(a=>{const m=tot*num(a.w)/100,g=tryGet(a.n);return{n:a.n||'Filler',m,q:m,mol:g?m/g.M*1e3:NaN,t:g?.f.endsWith('n')?'repeat units':''}})]}}
+function reagents(){let base=NaN;return S.rows.map((r,i)=>{const g=tryGet(r.n),p=num(r.p)/100,e=num(r.e),ok=p>0&&p<=1&&e>0&&g;
+ if(!i)base=ok?num(S.rm)*p/g.M/e:NaN;const mol=ok?base*e:NaN,m=ok?mol*g.M/p:NaN;return{M:g?g.M:NaN,mol,m,v:m/num(r.d),bad:!g}})}
+
+const chip=(n,x)=>`<span><button data-f="${esc(n)}">${esc(n)}</button>${x?`<button class="x" data-del="${esc(n)}" aria-label="Delete ${esc(n)}">×</button>`:''}</span>`;
+function lists(){
+ $('names').innerHTML=[...Object.keys(S.mine),...Object.keys(A)].map(n=>`<option value="${esc(n)}">`).join('');
+ $('chips').innerHTML=PRE.map(n=>`<button data-f="${esc(n)}">${esc(n)}</button>`).join('');
+ $('mine').innerHTML=Object.keys(S.mine).map(n=>chip(n,1)).join('');
+ const inp=(t,i,k,v,l)=>`<input id="${t}-${i}-${k}" data-t="${t}" data-i="${i}" data-k="${k}" value="${esc(v)}" aria-label="${l}, row ${i+1}" ${k==='n'?'list="names" autocomplete="off" autocapitalize="off" spellcheck="false"':'inputmode="decimal"'}>`;
+ const x=(t,i)=>`<td><button class="x" data-rm="${t}" data-i="${i}" aria-label="Remove row ${i+1}">×</button></td>`;
+ $('adds').innerHTML=S.adds.map((a,i)=>`<tr><td data-l="Name or formula">${inp('adds',i,'n',a.n,'Filler')}</td><td data-l="wt% of film">${inp('adds',i,'w',a.w,'Weight percent')}</td>${x('adds',i)}</tr>`).join('');
+ $('rows').innerHTML=S.rows.map((r,i)=>`<tr><td data-l="Reagent">${inp('rows',i,'n',r.n,'Reagent')}</td><td data-l="Equiv.">${inp('rows',i,'e',r.e,'Equivalents')}</td><td data-l="Purity (wt%)">${inp('rows',i,'p',r.p,'Purity')}</td><td data-l="Density (g/mL)">${inp('rows',i,'d',r.d,'Density')}</td><td data-l="g/mol" id="rM${i}"></td><td data-l="mmol" id="rn${i}"></td><td data-l="Weigh" id="rg${i}"></td><td data-l="Volume" id="rv${i}"></td>${S.rows.length>1?x('rows',i):'<td></td>'}</tr>`).join('')}
+const IDS=['f','mass','mol','pur','conc','vol','ne','basis','bm','eo','salt','sp','rm','pr','pc','pg'];
+const fill=()=>{for(const i of IDS)if(document.activeElement!==$(i)||$(i).value!==S[i])$(i).value=S[i]};
+function calc(){
+ let g=null;try{g=get(S.f);$('msg').textContent=g.note}catch(e){$('msg').textContent=e.message}
+ $('nice').innerHTML=g?nice(g.f):'';$('mm').innerHTML=g?`${g.M.toFixed(3)} <small>g/mol</small>`:'–';
+ const el=g?Object.entries(g.el).map(([e,n])=>[e,n,n*W[e]/g.M*100]).sort((a,b)=>b[2]-a[2]):[];
+ $('tiles').innerHTML=el.map(([e,,p],i)=>`<div style="flex-grow:${p};background:color-mix(in srgb,#fff ${100-Math.min(i,5)*9}%,#ff8fa0)">${p>=7?e:''}</div>`).join('');
+ $('comp').innerHTML=el.map(([e,n,p])=>`<li><b>${e}</b> ${p.toFixed(2)} wt%, ${+n.toFixed(4)} ${n===1?'atom':'atoms'}</li>`).join('');
+ const p=num(S.pur)/100,ok=g&&p>0&&p<=1,M=g?.M;
+ const o=S.by==='mass'?'mol':'mass',v=S.by==='mass'?num(S.mass)*p/M*1e3:num(S.mol)/1e3*M/p;S[o]=ok&&isFinite(v)?fmt(v):'';$(o).value=S[o];
+ const m=num(S.conc)*num(S.vol)/1e3*M/p;$('sol').innerHTML=ok&&isFinite(m)?`Weigh <b>${fmt(m)} g</b>, then make up to ${esc(S.vol)} mL.`:'Enter a valid formula, concentration, volume and purity.';
+ const q=num(S.ne)*96485.33212/3.6/M;$('cap').innerHTML=g&&isFinite(q)?`<b>${q.toFixed(1)} mAh/g</b>`:'Enter a valid formula and electron count.';
+ try{const b=electrolyte();$('split').innerHTML=b.parts.map((x,i)=>`<div style="flex-grow:${x.m/b.tot*100};opacity:${1-Math.min(i,4)*.12}">${x.m/b.tot>.1?esc(x.n):''}</div>`).join('');
+  $('eout').innerHTML=`<table class="stack"><thead><tr><th>Component</th><th>Weigh</th><th>wt% of film</th><th>mmol</th></tr></thead><tbody>${b.parts.map(x=>`<tr><td data-l="Component">${esc(x.n)}</td><td data-l="Weigh"><b>${fmt(x.q)} g</b></td><td data-l="wt% of film">${(x.m/b.tot*100).toFixed(2)}</td><td data-l="mmol">${fmt(x.mol)} ${x.t||''}</td></tr>`).join('')}</tbody></table><p>Film total ${fmt(b.tot)} g. Li⁺ content ${b.liw.toFixed(3)} wt% of film, ${b.k.toFixed(3)} mol per kg PEO.</p>`}
+ catch(e){$('split').innerHTML='';$('eout').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+ const R=reagents();R.forEach((r,i)=>{$('rM'+i).textContent=r.bad?'Unknown formula':r.M.toFixed(3);$('rn'+i).textContent=fmt(r.mol*1e3);$('rg'+i).innerHTML=isFinite(r.m)?`<b>${fmt(r.m)} g</b>`:'–';$('rv'+i).textContent=isFinite(r.v)?fmt(r.v)+' mL':'–'});
+ const P=tryGet(S.pr),th=P?R[0].mol*num(S.pc)*P.M:NaN,got=num(S.pg);
+ $('yl').innerHTML=isFinite(th)?`Theoretical <b>${fmt(th)} g</b>${isFinite(got)?`, yield <b>${(got/th*100).toFixed(1)}%</b>`:''}`:'Enter a valid product and first reagent.';
+ try{localStorage.setItem('molar-mass-bench',JSON.stringify(S))}catch{}
+ window.claude?.hot?.snapshot?.(()=>S)}
+const all=()=>{lists();fill();calc()};
+let tm;function toast(t,undo){$('toast').innerHTML=`<span>${esc(t)}</span>${undo?'<button id="undo">Undo</button>':''}`;$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();all();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied. Paste into a notebook or spreadsheet.')}catch{toast('The browser blocked copying. Select the table instead.')}};
+addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.t)S[d.t][d.i][d.k]=t.value;else if(IDS.includes(t.id)){S[t.id]=t.value;if(t.id==='mass'||t.id==='mol')S.by=t.id}else return;calc()});
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.f){S.f=d.f;fill();calc();if(b.closest('#mine'))$('top').scrollIntoView()}
+ if(d.rm){const i=+d.i,old=S[d.rm].splice(i,1)[0];all();toast('Row removed.',()=>S[d.rm].splice(i,0,old))}
+ if(d.del){const v=S.mine[d.del];delete S.mine[d.del];all();toast(`${d.del} deleted.`,()=>S.mine[d.del]=v)}});
+$('addA').onclick=()=>{S.adds.push({n:'',w:'0'});all();$(`adds-${S.adds.length-1}-n`).focus()};
+$('addR').onclick=()=>{S.rows.push({n:'',e:'1',p:'100',d:''});all();$(`rows-${S.rows.length-1}-n`).focus()};
+$('addC').onclick=()=>{const n=$('cn').value.trim(),f=$('cf').value.trim();try{if(!n)throw Error('Enter a name.');if(Object.hasOwn(W,n))throw Error('That name is an element symbol. Choose another.');const g=get(f);Object.defineProperty(S.mine,n,{value:g.f,enumerable:true,configurable:true,writable:true});$('cn').value=$('cf').value=$('cmsg').textContent='';all();toast(`${n} saved.`)}catch(e){$('cmsg').textContent=e.message}};
+$('copyE').onclick=()=>{try{const b=electrolyte();copy([`EO:Li\t${S.eo}`,'Component\tWeigh (g)\twt% of film\tmmol',...b.parts.map(x=>[x.n,fmt(x.q),(x.m/b.tot*100).toFixed(2),fmt(x.mol)].join('\t'))].join('\n'))}catch(e){toast(e.message)}};
+$('copyR').onclick=()=>{const R=reagents();copy(['Reagent\tEquiv.\tPurity (wt%)\tg/mol\tmmol\tWeigh (g)\tVolume (mL)',...S.rows.map((r,i)=>[r.n,r.e,r.p,fmt(R[i].M,6),fmt(R[i].mol*1e3),fmt(R[i].m),fmt(R[i].v)].join('\t'))].join('\n'))};
+function start(d){let s=d&&d.rows?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('molar-mass-bench'))}catch{}
+ S={...DEF(),...(s||{})};if(!S.rows?.length)S.rows=DEF().rows;all()}
+window.bench={get,parse,W,electrolyte,reagents,state:()=>S};
+start();window.claude?.hot?.ready?.(d=>{if(d?.rows)start(d)});
+}</script></body></html>

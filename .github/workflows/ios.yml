@@ -1,0 +1,44 @@
+name: iOS build
+on:
+  push:
+    paths: ["ios/**", "!ios/**.md", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chemistry checks
+        run: swiftc MolarMassBench/Chem.swift Tests/main.swift -o /tmp/checks && /tmp/checks
+      - name: Release build for device, unsigned
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild -project MolarMassBench.xcodeproj -scheme MolarMassBench -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning:|BUILD"
+      - name: Run in the simulator and take App Store screenshots
+        run: |
+          UDID=$(xcrun simctl list devices available | grep "Pro Max" | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcodebuild -quiet -project MolarMassBench.xcodeproj -scheme MolarMassBench -destination "id=$UDID" -derivedDataPath /tmp/dd build
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/MolarMassBench.app
+          mkdir -p /tmp/shots
+          sleep 90   # let first-boot notifications pass
+          for t in 0 1 2 3; do
+            xcrun simctl launch --terminate-running-process "$UDID" com.asfaex13.molarmassbench -tab $t
+            sleep 12
+            xcrun simctl io "$UDID" screenshot --type=jpeg /tmp/shots/$t.jpg   # App Store Connect refuses alpha
+            xcrun simctl spawn "$UDID" launchctl list | grep -q molarmassbench || { echo "::error::App is not running on tab $t"; exit 1; }
+          done
+          sips -g pixelWidth -g pixelHeight /tmp/shots/0.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: /tmp/shots
